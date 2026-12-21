@@ -1,0 +1,172 @@
+body {
+    background-color: rgb(25, 25, 30);
+    color: rgb(240, 240, 250);
+    font-family:'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif
+}
+h1 {
+    color:rgb(154, 205, 0);
+}
+input {
+    background-color: rgb(50, 50, 60);
+    color: rgb(240, 240, 250);
+    font-family:'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+    border-style: none;
+    border-radius: 3px;
+}
+
+button {
+    background-color: rgb(154, 205, 0);
+    color: white;
+    border-style: none;
+    border-radius: 5px;
+    height: 25px;
+    width: max-content;
+}
+
+.button {
+    background-color: rgb(154, 205, 0);
+    color: white;
+    border-style: none;
+    border-radius: 5px;
+    height: 25px;
+}
+
+.generate {
+    position: absolute;
+    left: 50%;
+    top: 400px;
+    transform: translateX(-50%);
+}
+
+.back {
+    position: absolute;
+    left: calc(50% + 100px);
+    top: 400px;
+    transform: translateX(-50%);
+}
+
+.toggle {
+    position: absolute;
+    left: calc(50% - 100px);
+    top: 400px;
+    transform: translateX(-50%);
+}
+
+.circle {
+    border-radius: 25px;
+    width: 25px;
+    height: 25px;
+}
+
+.idle {
+    position: relative; 
+    top:14px;
+    width: 40px;
+}
+
+.sprite {
+    width: 30px;
+    position: absolute;
+    --pos-x: 0;
+    --pos-y: 0;
+    left: calc(50% - 150px + 30px*var(--pos-x));
+    top: calc(338px - 30px*var(--pos-y));
+}
+
+.loading-icon {
+    width: 200px;
+    position: absolute;
+    left: calc(50% - 100px);
+    top: 100px;
+    animation: spin 2s linear infinite;
+}
+
+.loading-txt {
+    position: absolute;
+    left: calc(50% - 35px);
+    top: 275px
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.leaderboard {
+    position: absolute;
+    top: 500;
+    left: 50%;
+    transform: translate(-50%)
+}
+
+.icon {
+    width: 35px;
+}
+
+
+table {
+    border-collapse: separate;
+    border-spacing: 0 3px; 
+}
+
+@property --rank {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --length {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --name-column {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+
+th, td {
+    height: 37px;
+    --name-column: 0;
+    --rank: 0;
+    --length: 0;
+    background-color: if(
+        style(--length:2): if(
+                style(--rank:1): #00ba76;
+                style(--rank:2): #cc004b;
+            );
+        else: if(
+            style(--rank:1): #ffd500;
+            style(--rank:2): #cbd2d4;
+            style(--rank:3): #bf7000;
+            style(--rank:4): #5b5b63;
+            style(--rank: var(--length)): #cc004b;
+            style(--rank: calc(var(--length) - 1)): if(
+                style(--rank:5): #a04258;
+                else: #b03754;
+            );
+            style(--rank: calc(var(--length) - 2)): #8d4c5c;
+            else: #5b5b63;
+        );
+    );
+    width: calc(40px + (var(--name-column) * 160px));
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    overflow-wrap: break-word;
+    text-align: if(
+        style(--name-column:1): left;
+        else: center;
+    );
+}
+
+tr > :first-child {
+    border-top-left-radius: 10px;
+    border-bottom-left-radius: 10px;
+}
+
+tr > :last-child {
+    border-top-right-radius: 10px;
+    border-bottom-right-radius: 10px;
+}

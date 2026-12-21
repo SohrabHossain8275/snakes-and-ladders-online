@@ -1,0 +1,125 @@
+<html>
+    <head>
+        <title>Snakes and Ladders Online</title>
+        <link rel="icon" type="image/png" href="favicon/favicon-96x96.png" sizes="96x96" />
+        <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg" />
+        <link rel="shortcut icon" href="favicon/favicon.ico" />
+        <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png" />
+        <link rel="manifest" href="favicon/site.webmanifest" />
+        <link rel="stylesheet" href="page_format.css">
+    </head>
+    <body>
+        <h1>Snakes and Ladders Online</h1>
+        <form onsubmit="
+        event.preventDefault();
+        deliver();
+        window.location.href = 'snakes_and_ladders_page_2.html';
+        ">
+            <div id = "form1"><image class="idle" src="Players/Player 1/idle1.png"><input type="text" id="name1" placeholder="Player 1"><br></div>
+            <div id = "form2"><image class="idle" src="Players/Player 2/idle2.png"><input type="text" id="name2" placeholder="Player 2"><br></div>
+            <div id = "form3"><image class="idle" src="Players/Player 3/idle3.png"><input type="text" id="name3" placeholder="Player 3"><br></div>
+            <div id = "form4"><image class="idle" src="Players/Player 4/idle4.png"><input type="text" id="name4" placeholder="Player 4"><br></div>
+            <div id = "form5"><image class="idle" src="Players/Player 5/idle5.png"><input type="text" id="name5" placeholder="Player 5"><br></div>
+            <div id = "form6"><image class="idle" src="Players/Player 6/idle6.png"><input type="text" id="name6" placeholder="Player 6"><br></div>
+            <div id = "form7"><image class="idle" src="Players/Player 7/idle7.png"><input type="text" id="name7" placeholder="Player 7"><br></div>
+            <div id = "form8"><image class="idle" src="Players/Player 8/idle8.png"><input type="text" id="name8" placeholder="Player 8"><br></div>
+            <div id = "form9"><image class="idle" src="Players/Player 9/idle9.png"><input type="text" id="name9" placeholder="Player 9"><br></div>
+            <div id = "form10"><image class="idle" src="Players/Player 10/idle10.png"><input type="text" id="name10" placeholder="Player 10"><br></div>
+            <br>
+            <label class="circle"><button class="circle" id="inc" type="button" onclick="
+                increment(); 
+                load();
+            ">+</button></label>
+            <button class="circle" id="dec" type="button" 
+            onclick="
+                decrement();
+                load();
+            ">-</button>
+        <label id = "counter"></label>
+        <br><br><br>
+            <input class="button" type="submit" value="Next">
+        </form>
+        <script>
+            var numPlayers = 2;
+            const players = [
+                document.getElementById("form1"),
+                document.getElementById("form2"),
+                document.getElementById("form3"),
+                document.getElementById("form4"),
+                document.getElementById("form5"),
+                document.getElementById("form6"),
+                document.getElementById("form7"),
+                document.getElementById("form8"),
+                document.getElementById("form9"),
+                document.getElementById("form10")
+            ];
+
+            const names = [
+                document.getElementById("name1"),
+                document.getElementById("name2"),
+                document.getElementById("name3"),
+                document.getElementById("name4"),
+                document.getElementById("name5"),
+                document.getElementById("name6"),
+                document.getElementById("name7"),
+                document.getElementById("name8"),
+                document.getElementById("name9"),
+                document.getElementById("name10")
+            ];
+
+            const inc = document.getElementById("inc");
+            const dec = document.getElementById("dec");
+            const count = document.getElementById("counter");
+            
+            function increment() {
+                if (numPlayers < 10) {
+                    numPlayers += 1;
+                }
+            };
+
+            function decrement() {
+                if (numPlayers > 2) {
+                    numPlayers -= 1;
+                }
+            };
+
+            function load() {
+                for (i = 0; i < numPlayers; i++) {
+                    players[i].style.display = "block";
+                };
+
+                for (i = numPlayers; i < 10; i++) {
+                    players[i].style.display = "none";
+                    names[i].value = ""
+                };
+
+                count.innerHTML = numPlayers + "/10 players";
+                if (numPlayers == 2) {
+                    inc.style.backgroundColor = "rgb(154, 205, 0)";
+                    dec.style.backgroundColor = "#a6a6a6";
+                    count.innerHTML += " (min)";
+                } else if (numPlayers == 10) {
+                    inc.style.backgroundColor = "#a6a6a6";
+                    dec.style.backgroundColor = "rgb(154, 205, 0)";
+                    count.innerHTML += " (max)"
+                } else {
+                    inc.style.backgroundColor = "rgb(154, 205, 0)";
+                    dec.style.backgroundColor = "rgb(154, 205, 0)";
+                };
+            };
+
+            function deliver() {
+                for (i = 0; i < numPlayers; i++) {
+                    if (names[i].value == '') {
+                        localStorage.setItem(i, names[i].placeholder);
+                    } else {
+                        localStorage.setItem(i, names[i].value);
+                    }
+                }
+                localStorage.setItem("player count", numPlayers);
+            }
+
+            load();
+        </script>
+    </body>
+</html>

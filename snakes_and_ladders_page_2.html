@@ -1,0 +1,253 @@
+<html>
+    <head>
+        <title>Snakes and Ladders Online</title>
+        <link rel="icon" type="image/png" href="favicon/favicon-96x96.png" sizes="96x96" />
+        <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg" />
+        <link rel="shortcut icon" href="favicon/favicon.ico" />
+        <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png" />
+        <link rel="manifest" href="favicon/site.webmanifest" />
+        <link rel="stylesheet" href="page_format.css">
+    </head>
+    <body>
+        <game-board id="board">
+            <div id="ladder1"></div>
+            <div id="ladder2"></div>
+            <div id="ladder3"></div>
+            <div id="ladder4"></div>
+            <div id="ladder5"></div>
+            <div id="snake1"></div>
+            <div id="snake2"></div>
+            <div id="snake3"></div>
+            <div id="snake4"></div>
+            <div id="snake5"></div>
+            <div id="players"></div>
+            <button class="toggle" id="toggle">Start</button>
+            <button class="generate" id="generate">Regenerate</button>
+            <button class="back" id="back">Back</button>
+        </game-board>
+        <table class="leaderboard" id="leaders">
+        </table>
+        <div id="loading">
+                <image class="loading-icon" src="loading.png">
+                <p class="loading-txt">Loading...</p>
+        </div>
+        <script type = "module">
+            import {Board} from "./board.mjs";
+            import {Path} from "./Paths/path.mjs";
+            import {Snake} from "./Paths/Snakes/snakes.mjs";
+            import {Ladder} from "./Paths/Ladders/ladders.mjs";
+            import {Player} from "./Players/player.mjs";
+            import {LinkedList} from "./linked_list.mjs"
+
+            let obstacles = [];
+            let takenStart = new Set();
+            let takenEnd = new Set();
+            let start, end;
+            let colors = ["red", "green", "yellow", "blue", "purple"];
+            let players = new LinkedList();
+            let playerList = [];
+            let simulating = false;
+            let path = new Path([]);
+            let dice;
+
+            const playerHTML = document.getElementById("players")
+            
+            const toggle = document.getElementById("toggle");
+            const generatebtn = document.getElementById("generate");
+            const backbtn = document.getElementById("back");
+
+            const board = document.getElementById("board");
+            const loading = document.getElementById("loading");
+            const leaderboard = document.getElementById("leaders");
+
+            const snakeHTML = [
+                document.getElementById("snake1"),
+                document.getElementById("snake2"),
+                document.getElementById("snake3"),
+                document.getElementById("snake4"),
+                document.getElementById("snake5"),
+            ];
+            const ladderHTML = [
+                document.getElementById("ladder1"),
+                document.getElementById("ladder2"),
+                document.getElementById("ladder3"),
+                document.getElementById("ladder4"),
+                document.getElementById("ladder5"),
+            ];
+
+            let numPlayers = localStorage.getItem("player count");
+            let names = [];
+            for (var i = 0; i < numPlayers; i++) {
+                names.push(localStorage.getItem(i));
+            }
+
+            function generate() {
+                board.style.visibility = "hidden";
+                loading.style.visibility = "visible";
+                takenStart.clear();
+                takenEnd.clear();
+                obstacles = [];
+                for (let i = 1; i <= 5; i++) {
+                    do {
+                        start = Math.floor(Math.random() * 98 + 2);
+                        end = Math.floor(Math.random() * (start - 1) + 1);
+                    } while (takenStart.has(start) || takenEnd.has(start) || takenStart.has(end));
+                    takenStart.add(start);
+                    takenEnd.add(end);
+                    obstacles.push(new Snake(start, end, colors[Math.round(Math.random() * 4)]));
+                    snakeHTML[i - 1].innerHTML = obstacles[obstacles.length - 1].HTML();
+                }
+                for (let i = 1; i <= 5; i++) { 
+                    do {
+                        start = Math.floor(Math.random() * 88 + 2);
+                        end = Math.floor(Math.random() * (100 - Board.up(Board.end(start))) + Board.up(Board.end(start)));
+                    } while (takenStart.has(start) || takenEnd.has(start) || takenStart.has(end));
+                    takenStart.add(start);
+                    takenEnd.add(end);
+                    obstacles.push(new Ladder(start, end));
+                    ladderHTML[i - 1].innerHTML = obstacles[obstacles.length - 1].HTML();
+                    board.style.visibility = "visible";
+                    loading.style.visibility = "hidden";
+                }
+            }
+
+            async function simulate() {
+                let time;
+                let i = 0;
+                let nextPlace = 1;
+                while (simulating) {
+                    dice = Math.floor(Math.random() * 6 + 1);
+                    if (players.getAt(i).pos + dice > 100) {
+                        path = new Path([players.getAt(i).pos, 100]);
+                    } else {
+                        if (players.getAt(i).pos == Board.end(players.getAt(i).pos)) {
+                            if (players.getAt(i).pos + dice == Board.up(Board.end(players.getAt(i).pos))) {
+                                path = new Path([players.getAt(i).pos, players.getAt(i).pos + dice]);
+                            } else {
+                                path = new Path([players.getAt(i).pos, Board.up(players.getAt(i).pos), players.getAt(i).pos + dice]);
+                            }
+                        } else {
+                            if (Board.decode(players.getAt(i).pos).y == Board.decode(players.getAt(i).pos + dice).y) {
+                                path = new Path([players.getAt(i).pos, players.getAt(i).pos + dice]);
+                            } else if (players.getAt(i).pos + dice == Board.up(Board.end(players.getAt(i).pos))) {
+                                path = new Path([players.getAt(i).pos, Board.end(players.getAt(i).pos), Board.up(Board.end(players.getAt(i).pos))]);
+                            } else {
+                                path = new Path([players.getAt(i).pos, Board.end(players.getAt(i).pos), Board.up(Board.end(players.getAt(i).pos)), players.getAt(i).pos + dice]);
+                            }
+                        }
+                    }
+                    await players.getAt(i).traverse(path, 0.5/players.size);
+                    if (players.getAt(i).pos == 100) {
+                        if (players.size == 2) {
+                            players.getAt((i + 1) % 2).lose();
+                            document.getElementById(`icon${numPlayers - 1}`).innerHTML = `<image class="icon" src="./Players/Player ${players.getAt(i).number}/idle${players.getAt(i).number}.png">`;
+                            document.getElementById(`name${numPlayers - 1}`).innerHTML = players.getAt(i).name;
+                            document.getElementById(`icon${numPlayers}`).innerHTML = `<image class="icon" src="./Players/Player ${players.getAt((i + 1) % 2).number}/idle${players.getAt((i + 1) % 2).number}.png">`;
+                            document.getElementById(`name${numPlayers}`).innerHTML = players.getAt((i + 1) % 2).name;
+                            await players.getAt(i).win();
+                            players.removeAt(i);
+                            reset();
+                        } else {
+                            document.getElementById(`icon${nextPlace}`).innerHTML = `<image class="icon" src="./Players/Player ${players.getAt(i).number}/idle${players.getAt(i).number}.png">`;
+                            document.getElementById(`name${nextPlace}`).innerHTML = players.getAt(i).name;
+                            await players.getAt(i).win();
+                            players.removeAt(i);
+                            nextPlace += 1;
+                            i = i % players.size;
+                        }
+                    } else {
+                        for (const j of obstacles) {
+                            if (players.getAt(i).pos == j.start) {
+                                if (j.constructor.name == "Snake") {
+                                    time = 0.5;
+                                } else {
+                                    time = 1;
+                                }
+                                await players.getAt(i).traverse(j, time);
+                            }
+                        }
+                        i = (i + 1) % players.size;
+                    }
+                }
+            }
+
+            function reset() {
+                simulating = false;
+                toggle.style.backgroundColor = "rgb(154, 205, 0)";
+                generatebtn.style.backgroundColor = "rgb(154, 205, 0)";
+                toggle.innerHTML = "Start"
+                for (const i of playerList) {
+                    i.stopAnimation();
+                }
+                loadPlayers();
+            }
+
+            generate();
+
+            function loadPlayers() {
+                players.clearList();
+                playerList = [];
+                playerHTML.innerHTML = "";
+                for (let i = 0; i < numPlayers; i++) {
+                    const p = new Player(i + 1, names[i]);
+                    players.insertLast(p);
+                    playerList.push(p);
+                    playerHTML.innerHTML += `<image class="sprite" src="./Players/Player ${i + 1}/idle${i + 1}.png" id="player${i + 1}">`;
+                }
+            }
+
+            function ordinal(num) {
+                if (num == 1) {
+                    return num + "st";
+                } else if (num == 2) {
+                    return num + "nd";
+                } else if (num == 3) {
+                    return num + "rd";
+                } else {
+                    return num + "th";
+                }
+            }
+
+            loadPlayers();
+
+            function loadLeaderboard() {
+                leaderboard.innerHTML = "";
+                for (let i = 1; i <= numPlayers; i++) {
+                    leaderboard.innerHTML += `
+                        <tr>
+                            <th style="--rank: ${i}; --length: ${numPlayers};">${ordinal(i)}</th>
+                            <th style="--rank: ${i}; --length: ${numPlayers};" id="icon${i}""></th>
+                            <th style="--rank: ${i}; --length: ${numPlayers}; --name-column:1" id="name${i}"></th>
+                        <tr>
+                    `;
+                }
+            }
+
+            loadLeaderboard();
+
+            toggle.addEventListener("click", () => {
+                if (simulating) {
+                    reset();
+                } else {
+                    simulating = true;
+                    toggle.style.backgroundColor = "#ff4c00";
+                    generatebtn.style.backgroundColor = "#a6a6a6"
+                    toggle.innerHTML = "Stop";
+                    loadLeaderboard();
+                    simulate();
+                }
+            });
+
+            generatebtn.addEventListener("click", () => {
+                if (!simulating) {
+                    generate();
+                }
+            });
+            
+            backbtn.addEventListener("click", () => {
+                window.location.href = 'index.html';
+            });
+
+        </script>
+    </body>
+</html>
